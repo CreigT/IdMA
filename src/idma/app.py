@@ -11,10 +11,19 @@ import jwt
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="IdMA", version="0.1.0")
-SECRET = os.environ.get("IDMA_JWT_SECRET") or os.environ.get("PAMF_JWT_SECRET") or "dev-secret"
-BOOTSTRAP = os.environ.get("IDMA_BOOTSTRAP_TOKEN", "owner-dev-token")
+def _required_secret(*names: str) -> str:
+    for name in names:
+        value = os.environ.get(name)
+        if value:
+            return value
+    listed = " or ".join(names)
+    raise RuntimeError(f"missing required secret: set {listed}")
+
+
+SECRET = _required_secret("IDMA_JWT_SECRET", "PAMF_JWT_SECRET")
+BOOTSTRAP = _required_secret("IDMA_BOOTSTRAP_TOKEN")
 ISSUER = "idma"
+app = FastAPI(title="IdMA", version="0.1.0")
 revoked: set[str] = set()
 issued: dict[str, dict[str, Any]] = {}
 
