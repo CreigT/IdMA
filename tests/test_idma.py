@@ -1,10 +1,15 @@
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 os.environ["IDMA_JWT_SECRET"] = "test-secret"
 os.environ["IDMA_BOOTSTRAP_TOKEN"] = "boot"
+os.environ.setdefault(
+    "IDMA_REVOCATION_DB",
+    os.path.join(tempfile.mkdtemp(prefix="idma-test-"), "revocations.sqlite3"),
+)
 
 from fastapi.testclient import TestClient
 

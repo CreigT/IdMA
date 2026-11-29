@@ -33,6 +33,12 @@ POST /v1/identity/revoke
 
 Token claims: `sub` (agent_id), `scopes`, `jti`, `exp`, `iss=idma`.
 
+### Issuing rules (O-3 hardening)
+- Only scopes in the allow-list can be issued: `memory:read`, `memory:write`, `memory:freeze`, `memory:forget`, `identity:issue`. Override with `IDMA_ALLOWED_SCOPES` (comma-separated; an empty value refuses to start). Unknown scopes return 400.
+- A bearer caller needs `identity:issue` and can grant only scopes it already holds (403 otherwise). There is no `sub == "owner"` bypass.
+- The bootstrap header can grant any allowed scope.
+- Revocations are persisted to SQLite at `IDMA_REVOCATION_DB` (default `idma_revocations.sqlite3` in the working directory) and reloaded at startup. If the store can't be written, revoke returns 503 and the token is still blocked in memory.
+
 ## PAMF wiring
 Set on PAMF:
 
